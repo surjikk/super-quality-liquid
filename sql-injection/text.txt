@@ -1,0 +1,25 @@
+-- Создание таблицы пользователей
+CREATE TABLE users (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Индекс для быстрого поиска по email
+CREATE INDEX idx_users_email ON users(email);
+
+-- Таблица для отслеживания попыток входа (защита от брутфорса)
+CREATE TABLE login_attempts (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    ip_address INET,
+    user_agent TEXT,
+    success BOOLEAN DEFAULT FALSE,
+    attempted_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Индекс для очистки старых записей
+CREATE INDEX idx_login_attempts_email_time ON login_attempts(email, attempted_at);
